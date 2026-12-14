@@ -75,6 +75,16 @@ export async function saveDeviation(form: FormData) {
   back(code, 'ok', note ? 'Đã lưu phiếu chấp nhận sai lệch' : 'Đã xóa phiếu chấp nhận sai lệch', spec);
 }
 
+export async function saveBunchNote(form: FormData) {
+  const code = String(form.get('code')); const spec = String(form.get('spec_id'));
+  const note = String(form.get('note') ?? '').trim();
+  const supabase = await createClient();
+  const { error } = await supabase.schema('master').from('product_specs').update({ multi_bunch_note: note || null }).eq('id', spec);
+  if (error) back(code, 'err', error.message, spec);
+  revalidatePath(`/san-pham/${code}`);
+  back(code, 'ok', note ? 'Đã lưu xác nhận bện nhiều cấp' : 'Đã xóa xác nhận bện nhiều cấp', spec);
+}
+
 export async function newVersion(form: FormData) {
   const code = String(form.get('code'));
   const supabase = await createClient();

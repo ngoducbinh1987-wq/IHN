@@ -11,7 +11,7 @@ import { can, requirePage, requirePerm } from '@/lib/session';
 import { wireText } from '@/lib/spec';
 import { createClient } from '@/lib/supabase/server';
 import { DIE_STATUS, dieHole } from '@/lib/machine';
-import { adminDeleteBomLine, adminDeleteVersion, adminSaveBomLine, adminApplyConductor, adminRenameProduct, adminUpdateSpec, deleteBomLine, newVersion, previewSpec, recordPilot, saveBomLine, saveDeviation, setOdActual, submitSpec, updateSpec } from './actions';
+import { adminDeleteBomLine, adminDeleteVersion, adminSaveBomLine, adminApplyConductor, adminRenameProduct, adminUpdateSpec, deleteBomLine, newVersion, previewSpec, recordPilot, saveBomLine, saveDeviation, saveBunchNote, setOdActual, submitSpec, updateSpec } from './actions';
 
 const BASIS: Record<string, string> = { KM: '/km', PACK: '/kiện', PALLET: '/pallet', LOT: '/lô' };
 const INS_NAME: Record<string, string> = { SIL: 'Silicone', HDPE: 'HDPE', PVC: 'PVC' };
@@ -224,6 +224,14 @@ export default async function ProductDetail({ params, searchParams }:
                   <div><SubmitButton className="btn">Lưu</SubmitButton></div>
                 </form>
               ) : spec.rdc_deviation_note && <section className="card p-4 text-[14px]"><h2 className="mb-2 font-medium">Chấp nhận sai lệch</h2>{spec.rdc_deviation_note}</section>}
+              {Number(spec.wire_count) > 50 && (editable && can(me, 'spec', 'edit') ? (
+                <form action={saveBunchNote} id="xac-nhan-ben" className="card flex flex-col gap-3 p-4">{hidden}
+                  <h2 className="font-medium">Xác nhận quy trình bện nhiều cấp (ruột {spec.wire_count} sợi)</h2>
+                  <textarea className="inp" name="note" rows={2} defaultValue={spec.multi_bunch_note ?? ''} placeholder="Căn cứ: đã bện thử trên BUN-01 theo 2 cấp, giống mã … đã phát hành" aria-label="Xác nhận bện nhiều cấp" />
+                  <p className="text-[12.5px] text-muted">Ruột trên 50 sợi phải có xác nhận này mới phát hành được.</p>
+                  <div><SubmitButton className="btn">Lưu</SubmitButton></div>
+                </form>
+              ) : spec.multi_bunch_note && <section className="card p-4 text-[14px]"><h2 className="mb-2 font-medium">Xác nhận bện nhiều cấp</h2>{spec.multi_bunch_note}</section>)}
             </div>
           )}
 
